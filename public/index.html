@@ -1,0 +1,653 @@
+<!-- ============================================================
+     Claude Feature & Connector Requests — status tracker
+     Built to match the ai.lehigh.edu (Drupal / Lehigh WMS) styling:
+     Lehigh maroon/gold branding, blue accent (#81b0d2), Inter-style body font.
+
+     HOW TO ADD TO DRUPAL:
+     Paste this entire block into a Basic Page / Article body field using
+     the "Full HTML" text format (source/HTML view). The <style> block is
+     scoped under .cfr-wrap so it will not leak into the rest of the theme.
+
+     REQUEST COUNTS:
+     Each row now has a data-requests attribute and a "# Requests" column.
+     Edit the number in BOTH the data-requests attribute and the visible
+     <td> to update a count. Placeholder value is 1 for every row — replace
+     with real counts.
+     ============================================================ -->
+<div class="cfr-wrap">
+  <style>
+    .cfr-wrap {
+      --cfr-maroon: #722723;
+      --cfr-maroon-dark: #502d0e;
+      --cfr-gold: #ffe41e;
+      --cfr-gold-k20: #d5bf4d;
+      --cfr-blue: #81b0d2;
+      --cfr-blue-dark: #5b98c5;
+      --cfr-grey-20: #f4f3f2;
+      --cfr-grey-60: #e1dfda;
+      --cfr-base-font: #212529;
+      --cfr-success: #1e7e34;
+      --cfr-success-bg: #e3f4e8;
+      --cfr-danger: #a12028;
+      --cfr-danger-bg: #fbe7e8;
+      --cfr-warning: #8a6d00;
+      --cfr-warning-bg: #fff7d6;
+      --cfr-secondary: #55606a;
+      --cfr-secondary-bg: #eef0f1;
+
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--cfr-base-font);
+      max-width: 960px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .cfr-wrap * {
+      box-sizing: border-box;
+    }
+
+    .cfr-header {
+      background: linear-gradient(135deg, var(--cfr-maroon) 0%, var(--cfr-maroon-dark) 100%);
+      border-radius: 6px 6px 0 0;
+      padding: 1.75rem 2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cfr-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 6px;
+      background: var(--cfr-gold);
+    }
+
+    .cfr-header h1 {
+      margin: 0 0 0.35rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1.65rem;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .cfr-header p {
+      margin: 0;
+      color: var(--cfr-gold);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .cfr-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1.25rem 2rem;
+      background: var(--cfr-grey-20);
+      border-left: 1px solid var(--cfr-grey-60);
+      border-right: 1px solid var(--cfr-grey-60);
+    }
+
+    .cfr-stat {
+      flex: 1 1 120px;
+      background: #ffffff;
+      border: 1px solid var(--cfr-grey-60);
+      border-radius: 6px;
+      padding: 0.6rem 0.9rem;
+      text-align: center;
+    }
+
+    .cfr-stat .cfr-stat-num {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cfr-stat .cfr-stat-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cfr-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .cfr-stat.approved .cfr-stat-num {
+      color: var(--cfr-success);
+    }
+
+    .cfr-stat.review .cfr-stat-num {
+      color: var(--cfr-warning);
+    }
+
+    .cfr-stat.denied .cfr-stat-num {
+      color: var(--cfr-danger);
+    }
+
+    .cfr-stat.notstarted .cfr-stat-num {
+      color: var(--cfr-secondary);
+    }
+
+    .cfr-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-left: 1px solid var(--cfr-grey-60);
+      border-right: 1px solid var(--cfr-grey-60);
+      background: #ffffff;
+    }
+
+    .cfr-search {
+      flex: 1 1 220px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--cfr-grey-60);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: var(--cfr-base-font);
+    }
+
+    .cfr-search:focus {
+      outline: none;
+      border-color: var(--cfr-blue);
+      box-shadow: 0 0 0 3px rgba(129, 176, 210, 0.35);
+    }
+
+    .cfr-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--cfr-grey-60);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--cfr-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cfr-filter:hover {
+      border-color: var(--cfr-blue);
+    }
+
+    .cfr-filter.is-active {
+      background: var(--cfr-blue);
+      border-color: var(--cfr-blue);
+      color: #ffffff;
+    }
+
+    .cfr-filter .cfr-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: none;
+    }
+
+    .cfr-table-wrap {
+      overflow-x: auto;
+      border-left: 1px solid var(--cfr-grey-60);
+      border-right: 1px solid var(--cfr-grey-60);
+      border-bottom: 1px solid var(--cfr-grey-60);
+      border-radius: 0 0 6px 6px;
+    }
+
+    table.cfr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .cfr-table thead th {
+      background: var(--cfr-grey-20);
+      text-align: left;
+      padding: 0.75rem 2rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cfr-maroon-dark);
+      border-bottom: 2px solid var(--cfr-grey-60);
+    }
+
+    .cfr-table thead th.cfr-sortable {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .cfr-table thead th.cfr-sortable:hover {
+      color: var(--cfr-blue-dark);
+    }
+
+    .cfr-table thead th.cfr-sortable .cfr-sort-arrow {
+      display: inline-block;
+      margin-left: 0.3rem;
+      font-size: 0.7rem;
+      opacity: 0.4;
+    }
+
+    .cfr-table thead th.cfr-sortable.cfr-sort-active .cfr-sort-arrow {
+      opacity: 1;
+    }
+
+    .cfr-table tbody td {
+      padding: 0.7rem 2rem;
+      border-bottom: 1px solid var(--cfr-grey-60);
+      vertical-align: middle;
+    }
+
+    .cfr-table tbody td.cfr-requests-cell {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--cfr-maroon-dark);
+    }
+
+    .cfr-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cfr-table tbody tr:hover {
+      background: rgba(129, 176, 210, 0.08);
+    }
+
+    .cfr-table tbody tr.cfr-hidden {
+      display: none;
+    }
+
+    .cfr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cfr-badge .cfr-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: none;
+    }
+
+    .cfr-badge.approved {
+      background: var(--cfr-success-bg);
+      color: var(--cfr-success);
+    }
+
+    .cfr-badge.review {
+      background: var(--cfr-warning-bg);
+      color: var(--cfr-warning);
+    }
+
+    .cfr-badge.denied {
+      background: var(--cfr-danger-bg);
+      color: var(--cfr-danger);
+    }
+
+    .cfr-badge.notstarted {
+      background: var(--cfr-secondary-bg);
+      color: var(--cfr-secondary);
+    }
+
+    .cfr-dot.approved {
+      background: var(--cfr-success);
+    }
+
+    .cfr-dot.review {
+      background: var(--cfr-warning);
+    }
+
+    .cfr-dot.denied {
+      background: var(--cfr-danger);
+    }
+
+    .cfr-dot.notstarted {
+      background: var(--cfr-secondary);
+    }
+
+    .cfr-empty {
+      padding: 2rem;
+      text-align: center;
+      color: var(--cfr-secondary);
+      font-style: italic;
+      display: none;
+    }
+
+    .cfr-footnote {
+      margin: 0.75rem 0.25rem 0;
+      font-size: 0.8rem;
+      color: var(--cfr-secondary);
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+
+      .cfr-header,
+      .cfr-summary,
+      .cfr-controls {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      .cfr-table thead th,
+      .cfr-table tbody td {
+        padding: 0.65rem 1rem;
+      }
+    }
+  </style>
+
+  <div class="cfr-header">
+    <h1>Claude Feature &amp; Connector Requests</h1>
+    <p>Status of Anthropic Claude features and connectors requested for use at Lehigh</p>
+  </div>
+
+  <div class="cfr-summary">
+    <div class="cfr-stat approved"><span class="cfr-stat-num" data-count="approved">0</span><span
+        class="cfr-stat-label">Approved</span></div>
+    <div class="cfr-stat review"><span class="cfr-stat-num" data-count="review">0</span><span
+        class="cfr-stat-label">Under Review</span></div>
+    <div class="cfr-stat denied"><span class="cfr-stat-num" data-count="denied">0</span><span
+        class="cfr-stat-label">Denied</span></div>
+    <div class="cfr-stat notstarted"><span class="cfr-stat-num" data-count="notstarted">0</span><span
+        class="cfr-stat-label">Not Started</span></div>
+  </div>
+
+  <div class="cfr-controls">
+    <input type="text" class="cfr-search" placeholder="Search features &amp; connectors…"
+      aria-label="Search features and connectors">
+    <button type="button" class="cfr-filter is-active" data-filter="all">All</button>
+    <button type="button" class="cfr-filter" data-filter="approved"><span
+        class="cfr-dot approved"></span>Approved</button>
+    <button type="button" class="cfr-filter" data-filter="review"><span class="cfr-dot review"></span>Under
+      Review</button>
+    <button type="button" class="cfr-filter" data-filter="denied"><span class="cfr-dot denied"></span>Denied</button>
+    <button type="button" class="cfr-filter" data-filter="notstarted"><span class="cfr-dot notstarted"></span>Not
+      Started</button>
+  </div>
+
+  <div class="cfr-table-wrap">
+    <table class="cfr-table">
+      <thead>
+        <tr>
+          <th class="cfr-sortable" data-sort="name">Feature / Connector<span class="cfr-sort-arrow">▲</span></th>
+          <th class="cfr-sortable" data-sort="requests">Requests<span class="cfr-sort-arrow">▲</span></th>
+          <th class="cfr-sortable" data-sort="status">Status<span class="cfr-sort-arrow">▲</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-status="notstarted" data-requests="2">
+          <td>Adobe for Creativity</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="2">
+          <td>Alma</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>AllTrails</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>BioRender</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Box</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="4">
+          <td>Canva</td>
+          <td class="cfr-requests-cell">4</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="denied" data-requests="1">
+          <td>Claude Remote</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge denied"><span class="cfr-dot denied"></span>Denied</span></td>
+        </tr>
+        <tr data-status="approved" data-requests="1">
+          <td>Claude Science</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge approved"><span class="cfr-dot approved"></span>Approved</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="6">
+          <td>Consensus</td>
+          <td class="cfr-requests-cell">6</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Docusign</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Exa</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Figma</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>FMP</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="approved" data-requests="1">
+          <td>GitHub Integration</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge approved"><span class="cfr-dot approved"></span>Approved</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="7">
+          <td>Gmail</td>
+          <td class="cfr-requests-cell">7</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="5">
+          <td>Google Calendar</td>
+          <td class="cfr-requests-cell">5</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="8">
+          <td>Google Drive</td>
+          <td class="cfr-requests-cell">8</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>HubSpot</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Indeed</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Interactive Brokers (IBKR)</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>LunarCrush</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Microsoft 365</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Miro</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Notion</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="approved" data-requests="3">
+          <td>Scite</td>
+          <td class="cfr-requests-cell">3</td>
+          <td><span class="cfr-badge approved"><span class="cfr-dot approved"></span>Approved</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Slack</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Snowflake</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Starburst</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>Strava</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="1">
+          <td>WordPress.com</td>
+          <td class="cfr-requests-cell">1</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+        <tr data-status="notstarted" data-requests="2">
+          <td>Zoom for Claude</td>
+          <td class="cfr-requests-cell">2</td>
+          <td><span class="cfr-badge notstarted"><span class="cfr-dot notstarted"></span>Not Started</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="cfr-empty">No features or connectors match your search.</p>
+  </div>
+
+  <p class="cfr-footnote">Last updated: July 29, 2026</p>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelectorAll('.cfr-wrap');
+    root = root[root.length - 1];
+    if (!root) return;
+
+    var tbody = root.querySelector('tbody');
+    var rows = Array.prototype.slice.call(root.querySelectorAll('tbody tr'));
+    var filterBtns = root.querySelectorAll('.cfr-filter');
+    var searchInput = root.querySelector('.cfr-search');
+    var emptyMsg = root.querySelector('.cfr-empty');
+    var sortHeaders = root.querySelectorAll('.cfr-sortable');
+    var activeFilter = 'all';
+    var currentSort = { key: null, dir: 1 };
+
+    var statusOrder = { approved: 0, review: 1, denied: 2, notstarted: 3 };
+
+    function refreshCounts() {
+      var counts = { approved: 0, review: 0, denied: 0, notstarted: 0 };
+      rows.forEach(function (row) {
+        var status = row.getAttribute('data-status');
+        if (counts.hasOwnProperty(status)) counts[status]++;
+      });
+      Object.keys(counts).forEach(function (key) {
+        var el = root.querySelector('[data-count="' + key + '"]');
+        if (el) el.textContent = counts[key];
+      });
+    }
+
+    function applyFilters() {
+      var query = (searchInput.value || '').trim().toLowerCase();
+      var visibleCount = 0;
+      rows.forEach(function (row) {
+        var status = row.getAttribute('data-status');
+        var name = row.children[0].textContent.toLowerCase();
+        var matchesFilter = activeFilter === 'all' || status === activeFilter;
+        var matchesSearch = !query || name.indexOf(query) !== -1;
+        var show = matchesFilter && matchesSearch;
+        row.classList.toggle('cfr-hidden', !show);
+        if (show) visibleCount++;
+      });
+      emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function sortRows(key, dir) {
+      rows.sort(function (a, b) {
+        var av, bv;
+        if (key === 'name') {
+          av = a.children[0].textContent.toLowerCase();
+          bv = b.children[0].textContent.toLowerCase();
+          if (av < bv) return -1 * dir;
+          if (av > bv) return 1 * dir;
+          return 0;
+        } else if (key === 'requests') {
+          av = parseInt(a.getAttribute('data-requests'), 10) || 0;
+          bv = parseInt(b.getAttribute('data-requests'), 10) || 0;
+          return (av - bv) * dir;
+        } else if (key === 'status') {
+          av = statusOrder[a.getAttribute('data-status')];
+          bv = statusOrder[b.getAttribute('data-status')];
+          return (av - bv) * dir;
+        }
+        return 0;
+      });
+      rows.forEach(function (row) { tbody.appendChild(row); });
+    }
+
+    sortHeaders.forEach(function (th) {
+      th.addEventListener('click', function () {
+        var key = th.getAttribute('data-sort');
+        var dir = 1;
+        if (currentSort.key === key) {
+          dir = currentSort.dir * -1;
+        }
+        currentSort = { key: key, dir: dir };
+        sortHeaders.forEach(function (h) {
+          h.classList.remove('cfr-sort-active');
+          var arrow = h.querySelector('.cfr-sort-arrow');
+          if (arrow) arrow.textContent = '▲';
+        });
+        th.classList.add('cfr-sort-active');
+        var arrow = th.querySelector('.cfr-sort-arrow');
+        if (arrow) arrow.textContent = dir === 1 ? '▲' : '▼';
+        sortRows(key, dir);
+      });
+    });
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        activeFilter = btn.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    refreshCounts();
+    applyFilters();
+  })();
+</script>
